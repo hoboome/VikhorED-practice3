@@ -4,6 +4,7 @@
     python tasks.py spec     тесты из спецификации УВМ
     python tasks.py errors   примеры ошибок ассемблера
     python tasks.py copy     программа копирования массива
+    python tasks.py popcnt   тестовая программа команды POPCNT
 """
 
 import glob
@@ -74,11 +75,21 @@ def task_copy():
     return code
 
 
+def task_popcnt():
+    """Значения 100-105 и их popcnt в 120-125."""
+    code, cells = assemble_and_run("popcnt_test", "100-125")
+    if not code:
+        print_cells("числа 100-105", cells, range(100, 106))
+        print_cells("popcnt 120-125", cells, range(120, 126))
+    return code
+
+
 TASKS = {
     "test": task_test,
     "spec": task_spec,
     "errors": task_errors,
     "copy": task_copy,
+    "popcnt": task_popcnt,
 }
 
 

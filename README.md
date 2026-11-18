@@ -39,6 +39,7 @@ python -m uvm.interpreter out/copy_array.bin out/copy_array.xml 100-304
 ```
 
 `python tasks.py copy` — копирование массива (`programs/copy_array.csv`).
+`python tasks.py popcnt` — проверка команды POPCNT (`programs/popcnt_test.csv`).
 
 ## Запуск
 

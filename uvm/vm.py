@@ -10,6 +10,11 @@ from .isa import COMMAND_SIZE
 DATA_CELLS = 1 << 17
 
 
+def popcount(value):
+    """Количество единичных битов в двоичной записи числа."""
+    return bin(value).count("1")
+
+
 class VmError(Exception):
     """Ошибка во время выполнения программы."""
 
@@ -27,6 +32,7 @@ class VirtualMachine:
             "LOAD": self.do_load,
             "READ": self.do_read,
             "WRITE": self.do_write,
+            "POPCNT": self.do_popcnt,
         }
 
     def get(self, address):
@@ -57,6 +63,11 @@ class VirtualMachine:
         """WRITE: mem[mem[C] + D] = mem[B]."""
         target = self.get(command["C"]) + command["D"]
         self.put(target, self.get(command["B"]))
+
+    def do_popcnt(self, command):
+        """POPCNT: mem[C] = popcnt(mem[mem[B] + D]) — число единичных битов."""
+        source = self.get(command["B"]) + command["D"]
+        self.put(command["C"], popcount(self.get(source)))
 
     def fetch(self):
         """Прочитать очередную команду и перевести её в промежуточный вид."""

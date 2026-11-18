@@ -64,6 +64,15 @@ class CopyArrayTest(unittest.TestCase):
         self.assertEqual(values(root), {48: 0, 49: 0, 50: 200, 51: 0})
 
 
+class PopcntProgramTest(unittest.TestCase):
+    """Тестовая программа команды POPCNT."""
+
+    def test_results(self):
+        """В ячейках 120-125 — число единичных битов аргументов."""
+        _code, _out, root = run_program("popcnt_test", "120-125")
+        self.assertEqual(list(values(root).values()), [0, 3, 3, 8, 1, 26])
+
+
 class InterpreterErrorTest(unittest.TestCase):
     """Сообщения об ошибках интерпретатора."""
 

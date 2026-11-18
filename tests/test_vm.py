@@ -1,10 +1,10 @@
-"""Тесты виртуальной машины: декодирование, LOAD, READ, WRITE."""
+"""Тесты виртуальной машины: декодирование, LOAD, READ, WRITE, POPCNT."""
 
 import unittest
 
 from uvm.codegen import DecodeError, assemble, disassemble_command
 from uvm.translator import translate
-from uvm.vm import VirtualMachine, VmError
+from uvm.vm import VirtualMachine, VmError, popcount
 
 SMALL = 64
 
@@ -56,6 +56,17 @@ class CommandTest(unittest.TestCase):
         """WRITE: mem[mem[C] + D] = mem[B]."""
         machine = run_text("LOAD,1,9\nLOAD,2,30\nWRITE,1,2,3")
         self.assertEqual(machine.data_memory[33], 9)
+
+    def test_popcnt(self):
+        """POPCNT: mem[C] = popcnt(mem[mem[B] + D])."""
+        machine = run_text("LOAD,12,255\nLOAD,1,10\nPOPCNT,1,3,2")
+        self.assertEqual(machine.data_memory[3], 8)
+
+    def test_popcount_values(self):
+        """Подсчёт единичных битов."""
+        for value, ones in ((0, 0), (1, 1), (42, 3), (2 ** 26 - 1, 26)):
+            with self.subTest(value=value):
+                self.assertEqual(popcount(value), ones)
 
     def test_memories_separate(self):
         """Память команд не меняется, счётчик команд считает шаги."""
