@@ -27,8 +27,15 @@ def task_test():
 
 def task_spec():
     """Ассемблировать тесты спецификации в режиме тестирования."""
-    return run("-m", "uvm.assembler", "programs/spec_tests.csv",
+    code = run("-m", "uvm.assembler", "programs/spec_tests.csv",
                "out/spec_tests.bin", "--test")
+    if code:
+        return code
+    with open("out/spec_tests.bin", "rb") as file:
+        data = file.read()
+    print(f"out/spec_tests.bin: {len(data)} байт")
+    print(data.hex(" ").upper())
+    return code
 
 
 def task_errors():

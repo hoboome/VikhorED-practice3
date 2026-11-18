@@ -4,8 +4,10 @@
 """
 
 import argparse
+import os
 import sys
 
+from .codegen import assemble, assemble_command, hex_bytes
 from .translator import AsmError, describe, translate
 
 EXIT_OK = 0
@@ -20,7 +22,7 @@ def parse_args(argv):
     parser.add_argument("source", help="исходный файл программы (CSV)")
     parser.add_argument("output", help="двоичный файл-результат")
     parser.add_argument("-t", "--test", action="store_true",
-                        help="режим тестирования: вывести команды")
+                        help="режим тестирования: вывести поля и байты")
     return parser.parse_args(argv)
 
 
@@ -28,6 +30,22 @@ def load_source(path):
     """Прочитать текст программы."""
     with open(path, encoding="utf-8-sig") as file:
         return file.read()
+
+
+def save_binary(path, code):
+    """Записать машинный код в файл (каталог создаётся при необходимости)."""
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "wb") as file:
+        file.write(code)
+
+
+def print_test_view(program):
+    """Режим тестирования: поля и байты каждой команды."""
+    for command in program:
+        print(f"{command['op']:<7}{describe(command)}")
+        print(f"       {hex_bytes(assemble_command(command))}")
 
 
 def main(argv=None):
@@ -42,9 +60,16 @@ def main(argv=None):
     except AsmError as error:
         print(f"Ошибка в {args.source}, {error}", file=sys.stderr)
         return EXIT_ERROR
+    code = assemble(program)
+    try:
+        save_binary(args.output, code)
+    except OSError as error:
+        print(f"Ошибка: не удалось записать {args.output}: "
+              f"{error.strerror}", file=sys.stderr)
+        return EXIT_ERROR
     if args.test:
-        for command in program:
-            print(f"{command['op']:<7}{describe(command)}")
+        print_test_view(program)
+    print(f"Ассемблировано команд: {len(program)}")
     return EXIT_OK
 
 
