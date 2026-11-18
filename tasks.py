@@ -5,6 +5,7 @@
     python tasks.py errors   примеры ошибок ассемблера
     python tasks.py copy     программа копирования массива
     python tasks.py popcnt   тестовая программа команды POPCNT
+    python tasks.py vectors  основная задача: popcnt() над вектором длины 5
 """
 
 import glob
@@ -14,6 +15,7 @@ from xml.etree import ElementTree
 
 PYTHON = sys.executable
 ARGS_WITH_TASK = 2
+EXIT_FAILED = 1
 EXIT_USAGE = 2
 
 
@@ -84,12 +86,48 @@ def task_popcnt():
     return code
 
 
+VECTORS = (
+    ("vector_small", 100, 110),
+    ("vector_masks", 500, 510),
+    ("vector_edge", 1000, 1010),
+)
+VECTOR_LENGTH = 5
+
+
+def check_vector(name, source, target):
+    """Выполнить программу и сравнить дамп с programs/expected."""
+    cells = f"{source}-{target + VECTOR_LENGTH - 1}"
+    code, values = assemble_and_run(name, cells)
+    if code:
+        return code
+    print_cells("исходный вектор", values,
+                range(source, source + VECTOR_LENGTH))
+    print_cells("новый вектор   ", values,
+                range(target, target + VECTOR_LENGTH))
+    with open(f"out/{name}.xml", encoding="utf-8") as file:
+        actual = file.read()
+    with open(f"programs/expected/{name}.xml", encoding="utf-8") as file:
+        expected = file.read()
+    if actual != expected:
+        print("  ОШИБКА: дамп отличается от ожидаемого")
+        return EXIT_FAILED
+    print("  OK: дамп совпадает с programs/expected/" + name + ".xml")
+    return 0
+
+
+def task_vectors():
+    """Три программы popcnt() над вектором длины 5."""
+    failed = [check_vector(*item) for item in VECTORS]
+    return max(failed)
+
+
 TASKS = {
     "test": task_test,
     "spec": task_spec,
     "errors": task_errors,
     "copy": task_copy,
     "popcnt": task_popcnt,
+    "vectors": task_vectors,
 }
 
 
