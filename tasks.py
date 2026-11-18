@@ -3,11 +3,13 @@
     python tasks.py test     модульные тесты
     python tasks.py spec     тесты из спецификации УВМ
     python tasks.py errors   примеры ошибок ассемблера
+    python tasks.py copy     программа копирования массива
 """
 
 import glob
 import subprocess
 import sys
+from xml.etree import ElementTree
 
 PYTHON = sys.executable
 ARGS_WITH_TASK = 2
@@ -45,10 +47,38 @@ def task_errors():
     return 0
 
 
+def assemble_and_run(name, cells):
+    """Ассемблировать programs/NAME.csv, выполнить, вывести дамп."""
+    binary, dump = f"out/{name}.bin", f"out/{name}.xml"
+    code = run("-m", "uvm.assembler", f"programs/{name}.csv", binary)
+    if not code:
+        code = run("-m", "uvm.interpreter", binary, dump, cells)
+    if code:
+        return code, {}
+    root = ElementTree.parse(dump).getroot()
+    return code, {int(cell.get("address")): int(cell.text) for cell in root}
+
+
+def print_cells(title, cells, addresses):
+    """Вывести значения ячеек по списку адресов."""
+    values = " ".join(str(cells[address]) for address in addresses)
+    print(f"  {title}: {values}")
+
+
+def task_copy():
+    """Копирование массива 100-104 в 200-204 (WRITE) и 300-304 (READ)."""
+    code, cells = assemble_and_run("copy_array", "100-304")
+    if not code:
+        for base in (100, 200, 300):
+            print_cells(f"{base}-{base + 4}", cells, range(base, base + 5))
+    return code
+
+
 TASKS = {
     "test": task_test,
     "spec": task_spec,
     "errors": task_errors,
+    "copy": task_copy,
 }
 
 
