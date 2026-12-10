@@ -9,20 +9,31 @@
 """
 
 import glob
+import os
 import subprocess
 import sys
 from xml.etree import ElementTree
 
 PYTHON = sys.executable
+SOURCE_DIR = "src"
 ARGS_WITH_TASK = 2
 EXIT_FAILED = 1
 EXIT_USAGE = 2
 
 
+def environment():
+    """Окружение запуска: каталог src добавлен в путь поиска модулей."""
+    env = dict(os.environ)
+    old_path = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = SOURCE_DIR + (os.pathsep + old_path if old_path
+                                      else "")
+    return env
+
+
 def run(*args):
     """Запустить команду, вывести её и вернуть код завершения."""
     print(">", "python", " ".join(args))
-    return subprocess.call([PYTHON, *args])
+    return subprocess.call([PYTHON, *args], env=environment())
 
 
 def task_test():
