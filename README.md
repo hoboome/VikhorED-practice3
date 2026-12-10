@@ -2,7 +2,7 @@
 
 Практическая работа №3 по дисциплине «Конфигурационное управление».
 
-Выполнила: Вихорь Елена Даниловна, группа ИКБО-30-25.
+Выполнила: Вихорь Елена Данииловна, группа ИКБО-30-25.
 
 ## 1. Общее описание
 
@@ -17,6 +17,16 @@
 Язык — Python 3.9 и новее (проверено на 3.11–3.13), только стандартная
 библиотека. Устанавливать ничего не нужно, всё запускается из корня
 репозитория в Windows (PowerShell, cmd) и в Linux одинаково.
+
+Исходный код лежит в `src/uvm`. Чтобы команды `python -m uvm...` нашли
+пакет, перед ручным запуском задайте путь поиска модулей (скрипты
+`run.sh`, `run.bat`, `Makefile` и `tasks.py` делают это сами):
+
+| Оболочка | Команда |
+|----------|---------|
+| Linux, macOS | `export PYTHONPATH=src` |
+| Windows PowerShell | `$env:PYTHONPATH = "src"` |
+| Windows cmd | `set PYTHONPATH=src` |
 
 Схема работы:
 
@@ -85,14 +95,15 @@ POPCNT,786,189,428
 
 | Файл | Содержимое |
 |------|------------|
-| `uvm/isa.py` | `COMMAND_SIZE = 9`, таблица `COMMANDS` (коды, поля, смысл команд), `field_limit()` |
-| `uvm/translator.py` | `translate(text)` — CSV → промежуточное представление, `describe(command)` — строка `A=…, B=…`, `AsmError` |
-| `uvm/codegen.py` | `assemble_command()`, `assemble()` — в машинный код; `disassemble_command()` — обратно; `hex_bytes()`; `DecodeError` |
-| `uvm/assembler.py` | командная строка ассемблера |
-| `uvm/vm.py` | `VirtualMachine`: `code_memory`, `data_memory`, `step()`, `run()`, команды `do_load`, `do_read`, `do_write`, `do_popcnt`; `popcount()`; `VmError` |
-| `uvm/xml_dump.py` | `parse_range("100-104")`, `build_dump()`, `save_dump()` |
-| `uvm/interpreter.py` | командная строка интерпретатора |
+| `src/uvm/isa.py` | `COMMAND_SIZE = 9`, таблица `COMMANDS` (коды, поля, смысл команд), `field_limit()` |
+| `src/uvm/translator.py` | `translate(text)` — CSV → промежуточное представление, `describe(command)` — строка `A=…, B=…`, `AsmError` |
+| `src/uvm/codegen.py` | `assemble_command()`, `assemble()` — в машинный код; `disassemble_command()` — обратно; `hex_bytes()`; `DecodeError` |
+| `src/uvm/assembler.py` | командная строка ассемблера |
+| `src/uvm/vm.py` | `VirtualMachine`: `code_memory`, `data_memory`, `step()`, `run()`, команды `do_load`, `do_read`, `do_write`, `do_popcnt`; `popcount()`; `VmError` |
+| `src/uvm/xml_dump.py` | `parse_range("100-104")`, `build_dump()`, `save_dump()` |
+| `src/uvm/interpreter.py` | командная строка интерпретатора |
 | `tasks.py` | готовые команды для тестов и примеров |
+| `Makefile`, `run.sh`, `run.bat` | запуск задач `tasks.py` одной командой |
 
 ### Ассемблер
 
@@ -139,6 +150,15 @@ python -m uvm.interpreter ПРОГРАММА.bin ДАМП.xml НАЧАЛО-КО�
 Сборка не требуется. Все команды выполняются из корня репозитория.
 В Windows вместо `python` можно писать `py`.
 
+Запуск через скрипты (все они вызывают `tasks.py`; без аргумента
+выполняется задача `all` — все проверки подряд):
+
+| Платформа | Команда |
+|-----------|---------|
+| Linux, macOS | `make all` или `./run.sh all` |
+| Windows | `run.bat all` |
+| любая | `python tasks.py all` |
+
 | Команда | Что делает |
 |---------|------------|
 | `python tasks.py test` | все модульные тесты (`unittest`, 30 тестов) |
@@ -147,8 +167,9 @@ python -m uvm.interpreter ПРОГРАММА.bin ДАМП.xml НАЧАЛО-КО�
 | `python tasks.py copy` | программа копирования массива |
 | `python tasks.py popcnt` | тестовая программа команды POPCNT |
 | `python tasks.py vectors` | основная задача, сравнение дампов с `programs/expected` |
+| `python tasks.py all` | все перечисленные проверки подряд |
 
-Тесты можно запустить и напрямую:
+Тесты можно запустить и напрямую (после `PYTHONPATH=src`):
 `python -m unittest discover -s tests -v`.
 
 Результаты запусков сохраняются в каталог `out/`, он и файлы `*.bin`
@@ -270,10 +291,11 @@ POPCNT A=54, B=786, C=189, D=428
 ## Структура репозитория
 
 ```
-uvm/                 исходный код ассемблера и интерпретатора
+src/uvm/             исходный код ассемблера и интерпретатора
 programs/            программы на языке ассемблера (CSV)
 programs/errors/     программы с ошибками для проверки сообщений
 programs/expected/   ожидаемые дампы основной задачи
 tests/               модульные тесты
 tasks.py             команды для тестов и примеров
+Makefile, run.sh, run.bat   запуск задач одной командой
 ```
