@@ -6,6 +6,7 @@
     python tasks.py copy     программа копирования массива
     python tasks.py popcnt   тестовая программа команды POPCNT
     python tasks.py vectors  основная задача: popcnt() над вектором длины 5
+    python tasks.py all      все проверки подряд
 """
 
 import glob
@@ -132,6 +133,13 @@ def task_vectors():
     return max(failed)
 
 
+def task_all():
+    """Все проверки подряд; результат — наибольший код завершения."""
+    steps = (task_test, task_spec, task_errors, task_copy, task_popcnt,
+             task_vectors)
+    return max(step() for step in steps)
+
+
 TASKS = {
     "test": task_test,
     "spec": task_spec,
@@ -139,6 +147,7 @@ TASKS = {
     "copy": task_copy,
     "popcnt": task_popcnt,
     "vectors": task_vectors,
+    "all": task_all,
 }
 
 
